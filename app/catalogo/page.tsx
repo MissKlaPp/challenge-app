@@ -44,15 +44,21 @@ export default function CatalogoPage() {
     };
   }, [fetchCatalog]);
 
-  const handleCreate = async (e: React.FormEvent) => {
+    const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    await supabase.from('ch_catalog').insert({
+    const { error } = await supabase.from('ch_catalog').insert({
       name: newName.trim(),
       unit: newUnit,
     });
+    if (error) {
+      alert('Errore Supabase: ' + error.message);
+      return;
+    }
     setNewName('');
+    fetchCatalog();
   };
+
 
   const handleSaveEdit = async (id: string) => {
     if (!editName.trim()) return;

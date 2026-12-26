@@ -45,16 +45,22 @@ export default function SetupPage() {
     };
   }, [fetchData]);
 
-  const handleAddTask = async (item: ChCatalogItem) => {
+    const handleAddTask = async (item: ChCatalogItem) => {
     const defaultTarget =
       item.unit === 'km' ? 10 : item.unit === 'kg' ? 10000 : item.unit === 'pezzi' ? 4 : 100;
-    await supabase.from('ch_tasks').insert({
+    const { error } = await supabase.from('ch_tasks').insert({
       catalog_id: item.id,
       name: item.name,
       unit: item.unit,
       target: defaultTarget,
     });
+    if (error) {
+      alert('Errore Supabase: ' + error.message);
+      return;
+    }
+    fetchData();
   };
+
 
   const handleUpdateTarget = async (id: string, value: string) => {
     const num = parseFloat(value.replace(',', '.'));

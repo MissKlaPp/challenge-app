@@ -28,9 +28,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [players, setPlayers] = useState<ChPlayer[]>([]);
   const [activePlayerId, setActivePlayerId] = useState<string>('');
   const [editingPlayers, setEditingPlayers] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const fetchPlayers = useCallback(async () => {
-    const { data } = await supabase.from('ch_players').select('*').order('sort_order');
+
+    const fetchPlayers = useCallback(async () => {
+    const { data, error } = await supabase.from('ch_players').select('*').order('sort_order');
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
+    setErrorMsg(null);
     if (data) {
       setPlayers(data);
       const saved = typeof window !== 'undefined' ? localStorage.getItem('ch_player_id') : null;
@@ -41,6 +48,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       }
     }
   }, []);
+
+  const handleInitPlayers = async () => {
+    const { error } = await supabase.from('ch_players').insert([
+      { name: 'Giocatore 1', color: '#ef4444', sort_order: 1 },
+      { name: 'Giocatore 2', color: '#3b82f6', sort_order: 2 },
+      { name: 'Giocatore 3', color: '#10b981', sort_order: 3 },
+      { name: 'Giocatore 4', color: '#f59e0b', sort_order: 4 },
+    ]);
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
+    fetchPlayers();
+  };
+
 
   useEffect(() => {
     fetchPlayers();
@@ -95,7 +117,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            {!editingPlayers ? (
+                        {errorMsg && (
+              <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-2.5 rounded-xl">
+                Errore giocatori: {errorMsg}
+              </div>
+            )}
+
+            {players.length === 0 && !errorMsg ? (
+              <button
+                onClick={handleInitPlayers}
+                className="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl border border-indigo-200"
+              >
+                + Crea i 4 giocatori
+              </button>
+            ) : !editingPlayers ? (
               <div className="grid grid-cols-4 gap-2">
                 {players.map((p) => {
                   const isSelected = p.id === activePlayerId;
@@ -137,7 +172,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 ))}
               </div>
             )}
-          </div>
+            </div>
         </header>
 
         {/* CONTENUTO PAGINA */}
