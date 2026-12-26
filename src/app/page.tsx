@@ -9,7 +9,7 @@ import {
   ChSession,
   ChTask,
   UnitType,
-} from '@/types/challenge';
+} from '@/src/types/challenge';
 import {
   Plus,
   Play,
@@ -514,7 +514,7 @@ export default function ChallengeApp() {
               </h2>
               {tasks.length === 0 ? (
                 <p className="text-sm text-zinc-500">
-                  Clicca "+ Aggiungi" dal catalogo qui sotto per comporre la challenge.
+                  Clicca + Aggiungi dal catalogo qui sotto per comporre la challenge.
                 </p>
               ) : (
                 <div className="space-y-2">
